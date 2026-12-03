@@ -145,7 +145,7 @@ jobs:
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }   # jalstna: Capacitor 8 CLI needs Node >= 22
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4   # Gradle cache between runs
@@ -163,6 +163,9 @@ jobs:
           BUILD_ARGS_SECRET: ${{ secrets.BUILD_ARGS }}
           ARTIFACT: ${{ inputs.apk_path }}
           FRAMEWORK: ${{ inputs.framework }}   # through env, like the others: ${{ }} in run: is shell
+          # jalstna: Vite inlines these at `npm run build`; unset, online play is compiled out
+          VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://galstna.com' }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL || 'wss://galstna.com/ws' }}
         run: bash scripts/build/android.sh "$APP_DIR" "$FRAMEWORK"
       # Public: which source was built and the hash of the APK, nothing from inside it
       - name: What was built
@@ -206,7 +209,7 @@ jobs:
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }   # jalstna: Capacitor 8 CLI needs Node >= 22
       - uses: actions/setup-java@v4   # Kotlin Multiplatform builds call Gradle from Xcode
         with: { distribution: temurin, java-version: "17" }
       - name: Latest Xcode
@@ -227,6 +230,9 @@ jobs:
           ARTIFACT: ${{ inputs.ios_app_path }}
           IOS_SCHEME: ${{ vars.IOS_SCHEME }}   # optional repo variable, for projects with several schemes
           FRAMEWORK: ${{ inputs.framework }}   # through env, like the others: ${{ }} in run: is shell
+          # jalstna: Vite inlines these at `npm run build`; unset, online play is compiled out
+          VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://galstna.com' }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL || 'wss://galstna.com/ws' }}
         run: bash scripts/build/ios.sh "$APP_DIR" "$FRAMEWORK"
       - name: Encrypt .app
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
